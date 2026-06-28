@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>اختبار محاكاة الجهاز المركزي – معلم مساعد – المعلومات العامة 2026</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, Tahoma, sans-serif;
+    direction: rtl;
+    background: #f0f4f1;
+    min-height: 100vh;
+    padding: 1rem;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  .header {
+    background: linear-gradient(135deg, #1a6b3c 0%, #0f4a28 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 1.4rem 1.6rem 1.1rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 18px rgba(15,74,40,0.25);
+  }
+  .header .logo { font-size: 13px; color: #a3d9b7; margin-bottom: 5px; }
+  .header h1 { font-size: 17px; font-weight: 800; line-height: 1.5; margin-bottom: 4px; }
+  .header .sub { font-size: 13px; color: #c5e8d4; }
+  .social-bar { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+  .social-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 14px; border-radius: 20px; font-size: 12px;
+    font-weight: 700; text-decoration: none; border: none; cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .social-btn:hover { opacity: 0.88; transform: scale(1.04); }
+  .btn-wa  { background: #25D366; color: #fff; }
+  .btn-yt  { background: #FF0000; color: #fff; }
+  .btn-fb  { background: #1877F2; color: #fff; }
+  .btn-tg  { background: #229ED9; color: #fff; }
+
+  .promo-box {
+    background: #fff8e6;
+    border: 2px solid #c8860a;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+  .promo-box h3 { color: #c8860a; font-size: 15px; margin-bottom: 5px; }
+  .promo-box p  { font-size: 13px; color: #6b4d00; line-height: 1.7; }
+  .promo-box strong { color: #c8860a; }
+
+  .leaderboard {
+    background: #fff;
+    border: 1px solid #dde8e2;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+  .leaderboard h3 { font-size: 14px; color: #1a6b3c; font-weight: 700; margin-bottom: 8px; border-bottom: 1px solid #e0e0e0; padding-bottom: 6px; }
+  .lb-list { max-height: 140px; overflow-y: auto; }
+  .lb-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 6px; font-size: 13px; }
+  .lb-item:nth-child(odd) { background: #f7f9f7; }
+  .lb-item .lb-rank { color: #c8860a; font-weight: 700; min-width: 30px; }
+  .lb-item .lb-name { flex: 1; }
+  .lb-item .lb-score { color: #1a6b3c; font-weight: 700; font-size: 13px; }
+  .lb-empty { font-size: 13px; color: #aaa; text-align: center; padding: 10px; }
+
+  .name-screen {
+    background: #fff;
+    border: 1px solid #dde8e2;
+    border-radius: 14px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+  }
+  .name-screen h2 { font-size: 20px; color: #1a6b3c; margin-bottom: 6px; }
+  .name-screen p  { font-size: 14px; color: #666; margin-bottom: 1.2rem; }
+  .name-screen input {
+    width: 100%; padding: 12px 16px;
+    border: 2px solid #ccc; border-radius: 10px;
+    font-size: 16px; direction: rtl; text-align: right;
+    outline: none; transition: border 0.2s;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+  .name-screen input:focus { border-color: #1a6b3c; }
+  .btn-start {
+    margin-top: 14px; width: 100%; padding: 13px;
+    background: #1a6b3c; color: #fff; border: none;
+    border-radius: 10px; font-size: 17px; font-weight: 800;
+    cursor: pointer; transition: background 0.2s;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+  .btn-start:hover { background: #0f4a28; }
+
+  .quiz-header {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fff; border: 1px solid #dde8e2;
+    border-radius: 12px; padding: 10px 16px; margin-bottom: 12px;
+  }
+  .timer-box { display: flex; align-items: center; gap: 6px; }
+  .timer-label { font-size: 13px; color: #555; }
+  .timer-num { font-size: 22px; font-weight: 800; color: #1a6b3c; min-width: 60px; }
+  .timer-num.urgent { color: #c0392b; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.6} }
+  .q-progress-wrap { text-align: center; }
+  .q-progress-label { font-size: 13px; color: #555; margin-bottom: 4px; }
+  .progress-bar-bg  { background: #e0e0e0; border-radius: 4px; height: 6px; width: 140px; }
+  .progress-bar-fill { background: #1a6b3c; height: 6px; border-radius: 4px; transition: width 0.4s; }
+  .score-live { font-size: 13px; color: #555; text-align: left; }
+
+  .q-card {
+    background: #fff; border: 1px solid #dde8e2;
+    border-radius: 14px; padding: 1.4rem; margin-bottom: 12px;
+  }
+  .q-num   { font-size: 12px; color: #1a6b3c; font-weight: 700; margin-bottom: 6px; }
+  .q-text  { font-size: 16px; font-weight: 700; color: #1a1a1a; line-height: 1.8; margin-bottom: 1.1rem; }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .opt-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; border: 2px solid #e0e0e0;
+    border-radius: 10px; background: #fafafa;
+    cursor: pointer; font-size: 14px; font-weight: 500;
+    text-align: right; direction: rtl;
+    transition: border 0.2s, background 0.2s;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    width: 100%;
+  }
+  .opt-btn:hover:not(.locked) { border-color: #1a6b3c; background: #e8f5ee; }
+  .opt-btn.correct   { border-color: #1a6b3c; background: #e8f5ee; color: #1a6b3c; font-weight: 700; }
+  .opt-btn.wrong     { border-color: #c0392b; background: #fdf0ee; color: #c0392b; font-weight: 700; }
+  .opt-btn.locked    { cursor: not-allowed; }
+  .opt-letter {
+    min-width: 28px; height: 28px; border-radius: 50%;
+    background: #e0e0e0; display: flex; align-items: center;
+    justify-content: center; font-size: 13px; font-weight: 800;
+    flex-shrink: 0;
+  }
+  .opt-btn.correct  .opt-letter { background: #1a6b3c; color: #fff; }
+  .opt-btn.wrong    .opt-letter { background: #c0392b; color: #fff; }
+
+  .feedback {
+    margin-top: 12px; padding: 10px 14px;
+    border-radius: 8px; font-size: 14px; font-weight: 700;
+  }
+  .correct-fb { background: #e8f5ee; color: #1a6b3c; border-right: 4px solid #1a6b3c; }
+  .wrong-fb   { background: #fdf0ee; color: #c0392b; border-right: 4px solid #c0392b; }
+
+  .btn-next {
+    width: 100%; padding: 12px;
+    background: #1a6b3c; color: #fff;
+    border: none; border-radius: 10px;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+    transition: background 0.2s;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+  .btn-next:hover:not(:disabled) { background: #0f4a28; }
+  .btn-next:disabled { background: #aaa; cursor: not-allowed; }
+
+  .result-card {
+    background: #fff; border-radius: 16px;
+    padding: 2rem 1.5rem; text-align: center;
+    border: 1px solid #dde8e2;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+  }
+  .score-big   { font-size: 60px; font-weight: 900; color: #1a6b3c; line-height: 1; }
+  .score-label { font-size: 14px; color: #666; margin-bottom: 10px; }
+  .result-card h2  { font-size: 20px; margin-bottom: 6px; }
+  .result-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; margin: 1.2rem 0;
+  }
+  .res-item { background: #f5f5f5; border-radius: 10px; padding: 12px 8px; font-size: 13px; }
+  .res-item .ri-num { font-size: 26px; font-weight: 800; }
+  .res-item.correct .ri-num { color: #1a6b3c; }
+  .res-item.wrong   .ri-num { color: #c0392b; }
+  .res-item.skip    .ri-num { color: #888; }
+  .res-name   { font-size: 13px; color: #888; margin-bottom: 10px; }
+  .btn-retry  {
+    margin-top: 1rem; width: 100%; padding: 13px;
+    background: #1a6b3c; color: #fff; border: none;
+    border-radius: 10px; font-size: 16px; font-weight: 800;
+    cursor: pointer; font-family: 'Segoe UI', Arial, sans-serif;
+    transition: background 0.2s;
+  }
+  .btn-retry:hover { background: #0f4a28; }
+
+  .hidden { display: none !important; }
+
+  .footer { text-align: center; font-size: 12px; color: #888; margin-top: 1.5rem; padding-bottom: 1rem; }
+
+  @media (max-width: 480px) {
+    .header h1 { font-size: 14px; }
+    .quiz-header { flex-wrap: wrap; gap: 8px; }
+    .progress-bar-bg { width: 100px; }
+    .score-big { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="logo">مقدم من صفحة ببساطة</div>
+    <h1>اختبار محاكاة الجهاز المركزي للتنظيم والإدارة<br>معلم مساعد – المعلومات العامة 2026</h1>
+    <div class="sub">إعداد: مستر محمد سيد &amp; مس نورهان إبراهيم</div>
+    <div class="social-bar">
+      <a class="social-btn btn-wa" href="https://wa.me/201505191893" target="_blank">📞 واتساب</a>
+      <a class="social-btn btn-yt" href="https://youtube.com/@mobesoo-s" target="_blank">▶ يوتيوب</a>
+      <a class="social-btn btn-fb" href="https://www.facebook.com/profile.php?id=61589194018413" target="_blank">📘 فيسبوك</a>
+      <a class="social-btn btn-tg" href="https://t.me/Mohamed_sayed4543" target="_blank">✈ تليجرام</a>
+    </div>
+  </div>
+
+  <div class="promo-box">
+    <h3>🌟 انضم لمعسكر ببساطة الآن!</h3>
+    <p>
+      اشترك في معسكر صفحة <strong>ببساطة</strong> واحصل على <strong>جميع المحاور</strong> بـ <strong>50 جنيه فقط</strong><br>
+      إعداد <strong>مستر محمد سيد</strong> و<strong>مس نورهان إبراهيم</strong><br>
+      تواصل معنا عبر واتساب أو الصفحة للاشتراك والاستفسار
+    </p>
+  </div>
+
+  <div class="leaderboard" id="lb-box">
+    <h3>🏆 قائمة الزوار</h3>
+    <div class="lb-list" id="lb-list">
+      <div class="lb-empty">لا يوجد زوار بعد — كن الأول!</div>
+    </div>
+  </div>
+
+  <div id="name-screen" class="name-screen">
+    <h2>أهلاً بك في الاختبار 👋</h2>
+    <p>يُرجى إدخال اسمك الكامل أولاً لتبدأ الاختبار<br><small style="color:#c0392b;">لا يمكن بدء الاختبار بدون إدخال الاسم</small></p>
+    <input type="text" id="name-input" placeholder="اكتب اسمك الكامل هنا" maxlength="50" />
+    <button class="btn-start" onclick="startQuiz()">ابدأ الاختبار ←</button>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="quiz-header">
+      <div class="timer-box">
+        <span class="timer-label">الوقت:</span>
+        <span class="timer-num" id="timer-display">20:00</span>
+      </div>
+      <div class="q-progress-wrap">
+        <div class="q-progress-label" id="q-progress">السؤال 1 / 50</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="pb-fill" style="width:2%;"></div>
+        </div>
+      </div>
+      <div class="score-live" id="score-live">✅ 0 &nbsp;|&nbsp; ❌ 0</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-num" id="q-num-label">السؤال 1</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options-container"></div>
+      <div id="feedback-box" class="feedback hidden"></div>
+    </div>
+
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()" disabled>التالي ←</button>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <div class="result-card">
+      <div class="score-big" id="res-pct">0%</div>
+      <div class="score-label">نسبة الإجابات الصحيحة</div>
+      <h2 id="res-msg"></h2>
+      <div class="result-grid">
+        <div class="res-item correct"><div class="ri-num" id="res-correct">0</div><div>✅ صحيح</div></div>
+        <div class="res-item wrong">  <div class="ri-num" id="res-wrong">0</div>  <div>❌ خطأ</div></div>
+        <div class="res-item skip">   <div class="ri-num" id="res-skip">0</div>   <div>⏭ لم يُجب</div></div>
+      </div>
+      <p class="res-name" id="res-name-line"></p>
+      <div class="social-bar" style="justify-content:center; margin-bottom:12px;">
+        <a class="social-btn btn-wa" href="https://wa.me/201505191893" target="_blank">للاستفسار واتساب</a>
+        <a class="social-btn btn-yt" href="https://youtube.com/@mobesoo-s" target="_blank">قناة يوتيوب</a>
+        <a class="social-btn btn-fb" href="https://www.facebook.com/profile.php?id=61589194018413" target="_blank">صفحة فيسبوك</a>
+        <a class="social-btn btn-tg" href="https://t.me/Mohamed_sayed4543" target="_blank">تليجرام</a>
+      </div>
+      <button class="btn-retry" onclick="retryQuiz()">🔄 إعادة الاختبار</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    صفحة ببساطة © 2026 — إعداد مستر محمد سيد &amp; مس نورهان إبراهيم
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  // === محور المشروعات القومية والإنجازات ===
+  {q:"أين يقع مشروع 'مستقبل مصر' الزراعي؟",opts:["أ- على امتداد طريق محور روض الفرج - الضبعة الجديد","ب- في الوادي الجديد","ج- في سيناء","د- في دلتا النيل"],ans:0},
+  {q:"ما هي أكبر محطة لتوليد الكهرباء من طاقة الرياح في أفريقيا؟",opts:["أ- محطة بنبان","ب- محطة جبل الزيت بمحافظة البحر الأحمر","ج- محطة السخنة","د- محطة الدخيلة"],ans:1},
+  {q:"ما هي السعة الإنتاجية اليومية لمحطة معالجة مياه بحر البقر؟",opts:["أ- 2 مليون متر مكعب","ب- 3.5 مليون متر مكعب","ج- 5.6 مليون متر مكعب يومياً","د- 8 مليون متر مكعب"],ans:2},
+  {q:"أين تقع محطة الطاقة الشمسية الأكبر في مصر وأفريقيا؟",opts:["أ- في الجيزة","ب- في الإسكندرية","ج- محطة بنبان بمحافظة أسوان","د- في الوادي الجديد"],ans:2},
+  {q:"كم عدد المحطات الفرعية داخل مجمع بنبان للطاقة الشمسية؟",opts:["أ- 15 محطة","ب- 24 محطة","ج- 32 محطة فرعية","د- 40 محطة"],ans:2},
+  {q:"ما الهدف من مشروع تبطين الترع؟",opts:["أ- زيادة الإنتاج الزراعي فقط","ب- تقليل الفاقد من المياه وتحسين وصولها وعدالة التوزيع","ج- توليد الكهرباء","د- تطوير الصرف الصحي"],ans:1},
+  {q:"متى انطلق المشروع القومي لتبطين الترع في مصر؟",opts:["أ- 2017","ب- 2018","ج- 2019","د- 2020"],ans:3},
+  {q:"أين تقع مدينة الدواء المصرية (Pharma Gypto)؟",opts:["أ- في القاهرة الجديدة","ب- في مدينة الخانكة بمحافظة القليوبية","ج- في السادس من أكتوبر","د- في الإسكندرية"],ans:1},
+  {q:"ما هي أول محافظة مصرية طُبقت فيها منظومة التأمين الصحي الشامل؟",opts:["أ- القاهرة","ب- الإسكندرية","ج- محافظة بورسعيد","د- الأقصر"],ans:2},
+  {q:"كم عدد المحافظات المستهدفة في المرحلة الأولى للتأمين الصحي الشامل؟",opts:["أ- 3 محافظات","ب- 4 محافظات","ج- 5 محافظات","د- 6 محافظات"],ans:3},
+  // === محور الدستور والمجالس النيابية ===
+  {q:"كم تبلغ مدة الرئاسة في مصر وفقاً للتعديلات الدستورية الأخيرة؟",opts:["أ- 4 سنوات","ب- 5 سنوات","ج- 6 سنوات ميلادية","د- 7 سنوات"],ans:2},
+  {q:"كم عدد أعضاء مجلس الشيوخ المصري؟",opts:["أ- 200 عضو","ب- 250 عضو","ج- 300 عضو","د- 350 عضو"],ans:2},
+  {q:"ما السن القانوني للترشح لعضوية مجلس النواب المصري؟",opts:["أ- 21 سنة","ب- 25 سنة ميلادية","ج- 30 سنة","د- 35 سنة"],ans:1},
+  {q:"ما السن القانوني للترشح لعضوية مجلس الشيوخ المصري؟",opts:["أ- 25 سنة","ب- 30 سنة","ج- 35 سنة ميلادية","د- 40 سنة"],ans:2},
+  {q:"ما النسبة الدستورية المخصصة لإنفاق على التعليم قبل الجامعي؟",opts:["أ- لا تقل عن 1% من الناتج القومي","ب- لا تقل عن 2% من الناتج القومي","ج- لا تقل عن 3% من الناتج القومي الإجمالي","د- لا تقل عن 4%"],ans:2},
+  {q:"ما النسبة الدستورية المخصصة لإنفاق على البحث العلمي؟",opts:["أ- لا تقل عن 1% من الناتج القومي الإجمالي","ب- لا تقل عن 2%","ج- لا تقل عن 3%","د- لا تقل عن 4%"],ans:0},
+  {q:"ما هو رقم قانون الطفل المصري الحالي؟",opts:["أ- القانون رقم 47 لسنة 1978","ب- القانون رقم 12 لسنة 1996","ج- القانون رقم 81 لسنة 2016","د- القانون رقم 126 لسنة 2008"],ans:1},
+  {q:"ما هو رقم الخط الساخن لنجدة الطفل بمصر؟",opts:["أ- 08008","ب- 16000","ج- 19800","د- 12000"],ans:1},
+  {q:"متى تأسس المجلس القومي للمرأة في مصر؟",opts:["أ- 1995","ب- 1998","ج- 2000","د- 2005"],ans:2},
+  {q:"ما هو اليوم العالمي لحقوق الطفل؟",opts:["أ- 10 أكتوبر","ب- 1 يونيو","ج- 20 نوفمبر من كل عام","د- 15 ديسمبر"],ans:2},
+  // === محور التاريخ المصري والعربي ===
+  {q:"من هو أول رئيس لجمهورية مصر العربية بعد إلغاء الملكية؟",opts:["أ- جمال عبد الناصر","ب- اللواء محمد نجيب","ج- أنور السادات","د- محمد علي"],ans:1},
+  {q:"في أي عام تم إلغاء الملكية وإعلان الجمهورية في مصر رسمياً؟",opts:["أ- 1952","ب- 1953","ج- 1954","د- 1956"],ans:1},
+  {q:"ما هي المعركة التي حرر فيها صالح الدين بيت المقدس؟",opts:["أ- معركة عين جالوت","ب- معركة الريدانية","ج- معركة حطين","د- معركة كفر الدوار"],ans:2},
+  {q:"متى وقعت معركة حطين التاريخية؟",opts:["أ- عام 1099م","ب- عام 1187م","ج- عام 1260م","د- عام 1517م"],ans:1},
+  {q:"من هو القائد الفاطمي الذي بنى مدينة القاهرة؟",opts:["أ- المعز لدين الله","ب- صلاح الدين الأيوبي","ج- جوهر الصقلي","د- عبيد الله المهدي"],ans:2},
+  {q:"متى تم بناء الجامع الأزهر الشريف؟",opts:["أ- عام 642م","ب- عام 800م","ج- عام 972م","د- عام 1050م"],ans:2},
+  {q:"في أي عام تم تأميم شركة قناة السويس كشركة مساهمة مصرية؟",opts:["أ- 1952","ب- 1954","ج- 1956","د- 1960"],ans:2},
+  {q:"متى بدأت حرب أكتوبر المجيدة؟",opts:["أ- 6 أكتوبر 1967م","ب- 6 أكتوبر 1973م","ج- 10 أكتوبر 1973م","د- 6 أكتوبر 1979م"],ans:1},
+  {q:"متى تم توقيع معاهدة السلام بين مصر وإسرائيل (كامب ديفيد)؟",opts:["أ- 1977","ب- 1978","ج- 1979","د- 1981"],ans:2},
+  {q:"من هو مؤسس حزب الوفد وزعيم ثورة 1919؟",opts:["أ- مصطفى كامل","ب- محمد فريد","ج- سعد زغلول","د- مصطفى النحاس"],ans:2},
+  // === محور الجغرافيا والعلوم العامة ===
+  {q:"ما أكبر دولة عربية من حيث المساحة؟",opts:["أ- مصر","ب- السعودية","ج- الجزائر","د- السودان"],ans:2},
+  {q:"ما أصغر دولة عربية من حيث المساحة؟",opts:["أ- قطر","ب- الكويت","ج- البحرين","د- لبنان"],ans:2},
+  {q:"ما أكبر محافظات مصر من حيث المساحة الإجمالية؟",opts:["أ- محافظة مطروح","ب- محافظة سيناء","ج- محافظة الوادي الجديد","د- محافظة أسوان"],ans:2},
+  {q:"ما أصغر محافظات مصر من حيث المساحة؟",opts:["أ- محافظة بورسعيد","ب- محافظة الإسماعيلية","ج- محافظة دمياط","د- محافظة السويس"],ans:2},
+  {q:"ما الغاز الأكثر وفرة في الغالف الجوي للأرض؟",opts:["أ- الأكسجين","ب- ثاني أكسيد الكربون","ج- غاز النيتروجين بنسبة 78%","د- الهيدروجين"],ans:2},
+  {q:"ما الكوكب الأقرب إلى الشمس في المجموعة الشمسية؟",opts:["أ- الزهرة","ب- الأرض","ج- المريخ","د- كوكب عطارد"],ans:3},
+  {q:"ما الكوكب الأبعد عن الشمس في المجموعة الشمسية؟",opts:["أ- أورانوس","ب- زحل","ج- كوكب نبتون","د- المشتري"],ans:2},
+  {q:"كم تعادل جاذبية القمر مقارنة بجاذبية كوكب الأرض؟",opts:["أ- نصف جاذبية الأرض","ب- ثلث جاذبية الأرض","ج- ربع جاذبية الأرض","د- سدس جاذبية الأرض"],ans:3},
+  {q:"ما العضو المسؤول عن تخزين السكر الزائد (الجليكوجين) في جسم الإنسان؟",opts:["أ- الكلى","ب- البنكرياس","ج- الكبد","د- الطحال"],ans:2},
+  {q:"كم عدد الكروموسومات في الخلية البشرية العادية؟",opts:["أ- 23 كروموسوماً","ب- 36 كروموسوماً","ج- 46 كروموسوماً (23 زوجاً)","د- 54 كروموسوماً"],ans:2},
+  // === أسئلة متنوعة من الملف ===
+  {q:"ما البوابة الرقمية التي تجمع المناهج التعليمية والبحوث بمصر؟",opts:["أ- بوابة التعليم المصري","ب- بنك المعرفة المصري (EKB)","ج- بوابة النيل للتعلم","د- المكتبة المصرية الرقمية"],ans:1},
+  {q:"متى تم إطالق بنك المعرفة المصري رسمياً؟",opts:["أ- 2013","ب- 2014","ج- 2015","د- 2016"],ans:3},
+  {q:"ما هو الهدف من مبادرة 'صنايعية مصر'؟",opts:["أ- بناء مصانع جديدة","ب- تدريب الشباب على الحرف والمهن اليدوية والتراثية","ج- تصدير المنتجات اليدوية","د- توفير المواد الخام للصناعة"],ans:1},
+  {q:"كم يبلغ طول البرج الأيقوني في العاصمة الإدارية الجديدة؟",opts:["أ- حوالي 250 متراً","ب- حوالي 320 متراً","ج- حوالي 385 متراً","د- حوالي 420 متراً"],ans:2},
+  {q:"كم عدد طوابق البرج الأيقوني بالعاصمة الإدارية؟",opts:["أ- 55 طابقاً","ب- 65 طابقاً","ج- 72 طابقاً","د- 79 طابقاً"],ans:3},
+  {q:"مشروع القطار الكهربائي السريع بمصر يربط بين البحرين؟",opts:["أ- الأحمر والمتوسط فقط","ب- البحر الأحمر (العين السخنة) والبحر المتوسط (العلمين ومرسى مطروح)","ج- الأحمر وخليج العقبة","د- المتوسط والبحر الميت"],ans:1},
+  {q:"ما المضيق المائي الذي يربط بين البحر المتوسط والمحيط الأطلنطي؟",opts:["أ- مضيق هرمز","ب- مضيق باب المندب","ج- مضيق جبل طارق","د- مضيق ملقا"],ans:2},
+  {q:"ما القناة المائية التي تربط بين المحيط الهادي والمحيط الأطلنطي؟",opts:["أ- قناة السويس","ب- قناة كيل","ج- قناة بنما","د- قناة الكورنيث"],ans:2},
+  {q:"أين يقع المقر الرئيسي لهيئة الأمم المتحدة؟",opts:["أ- في جنيف","ب- في لندن","ج- في باريس","د- في مدينة نيويورك بالولايات المتحدة"],ans:3},
+  {q:"ما هو اليوم العالمي لمكافحة الفساد؟",opts:["أ- 1 ديسمبر","ب- 9 ديسمبر من كل عام","ج- 18 ديسمبر","د- 25 نوفمبر"],ans:1}
+];
+
+let currentUser = "";
+let currentQ = 0;
+let score = 0;
+let wrong = 0;
+let answered = false;
+let timerInterval = null;
+let timeLeft = 20 * 60;
+let visitors = [];
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const el = document.getElementById("timer-display");
+    el.textContent = formatTime(timeLeft);
+    if (timeLeft <= 60) el.classList.add("urgent");
+    if (timeLeft <= 0) { clearInterval(timerInterval); endQuiz(); }
+  }, 1000);
+}
+
+function startQuiz() {
+  const inp = document.getElementById("name-input").value.trim();
+  if (!inp) { alert("من فضلك أدخل اسمك الكامل أولاً"); return; }
+  currentUser = inp;
+  currentQ = 0; score = 0; wrong = 0;
+  timeLeft = 20 * 60; answered = false;
+  document.getElementById("name-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.add("hidden");
+  document.getElementById("quiz-screen").classList.remove("hidden");
+  document.getElementById("timer-display").classList.remove("urgent");
+  renderQuestion();
+  startTimer();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  document.getElementById("q-num-label").textContent = "السؤال " + (currentQ + 1);
+  document.getElementById("q-text").textContent = q.q;
+  document.getElementById("q-progress").textContent = "السؤال " + (currentQ + 1) + " / 50";
+  document.getElementById("pb-fill").style.width = ((currentQ + 1) / 50 * 100) + "%";
+  document.getElementById("score-live").innerHTML = "✅ " + score + " &nbsp;|&nbsp; ❌ " + wrong;
+  const fb = document.getElementById("feedback-box");
+  fb.classList.add("hidden");
+  fb.className = "feedback hidden";
+  document.getElementById("btn-next").disabled = true;
+  answered = false;
+
+  const letters = ["أ","ب","ج","د"];
+  const cont = document.getElementById("options-container");
+  cont.innerHTML = "";
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    const text = opt.replace(/^[أبجد]- /, "");
+    btn.innerHTML = '<span class="opt-letter">' + letters[i] + '</span><span>' + text + '</span>';
+    btn.onclick = () => selectAnswer(i, btn);
+    cont.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+  const q = QUESTIONS[currentQ];
+  const allBtns = document.querySelectorAll(".opt-btn");
+  allBtns.forEach(b => b.classList.add("locked"));
+  const fb = document.getElementById("feedback-box");
+  fb.classList.remove("hidden");
+
+  if (idx === q.ans) {
+    btn.classList.add("correct");
+    fb.className = "feedback correct-fb";
+    fb.textContent = "✅ إجابة صحيحة! أحسنت";
+    score++;
+  } else {
+    btn.classList.add("wrong");
+    allBtns[q.ans].classList.add("correct");
+    const correctText = q.opts[q.ans].replace(/^[أبجد]- /, "");
+    fb.className = "feedback wrong-fb";
+    fb.textContent = "❌ إجابة خاطئة. الإجابة الصحيحة: " + correctText;
+    wrong++;
+  }
+  document.getElementById("score-live").innerHTML = "✅ " + score + " &nbsp;|&nbsp; ❌ " + wrong;
+  document.getElementById("btn-next").disabled = false;
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= QUESTIONS.length) { endQuiz(); }
+  else { renderQuestion(); }
+}
+
+function endQuiz() {
+  clearInterval(timerInterval);
+  document.getElementById("quiz-screen").classList.add("hidden");
+  document.getElementById("result-screen").classList.remove("hidden");
+  const pct = Math.round((score / 50) * 100);
+  document.getElementById("res-pct").textContent = pct + "%";
+  document.getElementById("res-correct").textContent = score;
+  document.getElementById("res-wrong").textContent = wrong;
+  document.getElementById("res-skip").textContent = 50 - score - wrong;
+  document.getElementById("res-name-line").textContent = currentUser + " — نتيجتك: " + score + " / 50";
+  let msg = pct >= 80 ? "🏆 ممتاز! أداء رائع" : pct >= 60 ? "👍 جيد! استمر في المراجعة" : "📚 تحتاج مزيداً من الدراسة — اشترك معنا";
+  document.getElementById("res-msg").textContent = msg;
+  addToLeaderboard(currentUser, score);
+}
+
+function addToLeaderboard(name, s) {
+  visitors.push({ name, score: s });
+  visitors.sort((a, b) => b.score - a.score);
+  renderLeaderboard();
+  document.getElementById("lb-box").scrollIntoView({ behavior: "smooth" });
+}
+
+function renderLeaderboard() {
+  const list = document.getElementById("lb-list");
+  list.innerHTML = "";
+  if (visitors.length === 0) {
+    list.innerHTML = '<div class="lb-empty">لا يوجد زوار بعد — كن الأول!</div>';
+    return;
+  }
+  const medals = ["🥇","🥈","🥉"];
+  visitors.forEach((v, i) => {
+    const div = document.createElement("div");
+    div.className = "lb-item";
+    const rank = medals[i] || (i + 1) + ".";
+    div.innerHTML = '<span class="lb-rank">' + rank + '</span><span class="lb-name">' + v.name + '</span><span class="lb-score">' + v.score + ' / 50</span>';
+    list.appendChild(div);
+  });
+}
+
+function retryQuiz() {
+  document.getElementById("result-screen").classList.add("hidden");
+  document.getElementById("name-screen").classList.remove("hidden");
+  document.getElementById("name-input").value = "";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("name-input").addEventListener("keydown", e => {
+    if (e.key === "Enter") startQuiz();
+  });
+});
+</script>
+</body>
+</html>
